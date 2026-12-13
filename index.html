@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사이트 바로가기</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#ffffff; --surface-2:#eef0f3;
+    --line:#e2e5ea; --line-2:#d2d7de;
+    --ink:#15181d; --ink-2:#4b5158; --ink-3:#767d87;
+    --brand:#2563eb;
+    --sh:0 1px 3px rgba(16,24,40,.08);
+    --r:12px; --r-sm:9px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1115; --surface:#171a1f; --surface-2:#1d2127;
+      --line:#282d35; --line-2:#39404a;
+      --ink:#e9ebee; --ink-2:#b3b9c2; --ink-3:#8b929c;
+      --brand:#7aa2ff;
+      --sh:0 1px 3px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:1200px;margin:0 auto;padding:0 26px 56px}
+  @media (max-width:900px){ #app{padding:0 15px 44px} }
+
+  /* ── 상단 ── */
+  .appbar{
+    position:sticky; top:0; z-index:20; display:flex; align-items:flex-end; justify-content:space-between;
+    gap:14px; flex-wrap:wrap; padding:18px 0 14px; background:var(--bg); border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:11px; min-width:0}
+  .brand-mark{width:36px;height:36px;border-radius:11px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+  .brand h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+  .brand p{margin:3px 0 0;font-size:12px;color:var(--ink-3)}
+  .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .search{height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;min-width:190px}
+  .search::placeholder{color:var(--ink-3)}
+  .search:focus{outline:none;border-color:var(--brand)}
+  .btn{height:36px;padding:0 13px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .12s,border-color .12s,opacity .12s}
+  .btn:hover{background:var(--surface-2)}
+  .btn.primary{background:var(--ink);color:var(--bg);border-color:transparent}
+  .btn.primary:hover{opacity:.88}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2);font-weight:500}
+  .btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
+  .btn.sm{height:30px;padding:0 10px;font-size:12px}
+  @media (max-width:640px){ .search{min-width:0;flex:1} .tools{width:100%} }
+
+  .note{display:flex;gap:10px;align-items:flex-start;margin:15px 0 0;padding:11px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface);font-size:12.5px;color:var(--ink-2);line-height:1.5}
+  .note svg{flex:none;margin-top:1px;color:var(--ink-3)}
+  .note b{color:var(--ink);font-weight:600}
+  .note button{margin-left:auto;flex:none;border:0;background:transparent;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:6px}
+  .note button:hover{background:color-mix(in oklab, var(--brand) 10%, transparent)}
+
+  /* ── 그룹 ── */
+  .group{margin-top:26px;animation:in .22s ease-out both}
+  @media (prefers-reduced-motion:reduce){ .group{animation:none} }
+  @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .group-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-height:26px}
+  .dot{width:7px;height:7px;border-radius:50%;background:oklch(64% .15 var(--hue,255));flex:none}
+  .group-head h2{margin:0;font-size:13px;font-weight:700}
+  .gcount{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .gact{margin-left:auto;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+  .group:hover .gact,.group:focus-within .gact{opacity:1}
+  @media (hover:none){ .gact{opacity:1} }
+  .iconbtn{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--ink-3);cursor:pointer;display:grid;place-items:center;font-size:13px;line-height:1}
+  .iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+  .tile{position:relative;display:flex;align-items:center;gap:11px;padding:12px 13px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color .12s,box-shadow .12s}
+  .tile:hover{border-color:var(--line-2);box-shadow:var(--sh)}
+  .tile:focus-within{border-color:var(--brand)}
+  .hit{position:absolute;inset:0;border-radius:var(--r);z-index:1}
+  .hit:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .tmark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700;
+    background:color-mix(in oklab, oklch(64% .15 var(--hue,255)) 15%, var(--surface));
+    color:color-mix(in oklab, oklch(52% .15 var(--hue,255)) 72%, var(--ink));}
+  .tbody{min-width:0;flex:1}
+  .tname{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tnote{display:block;margin-top:2px;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip{flex:none;z-index:2;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px}
+  .chip[data-acc="국내"]{background:color-mix(in oklab, oklch(62% .16 258) 13%, transparent);color:color-mix(in oklab, oklch(50% .16 258) 72%, var(--ink))}
+  .chip[data-acc="해외"]{background:color-mix(in oklab, oklch(62% .16 305) 13%, transparent);color:color-mix(in oklab, oklch(50% .16 305) 72%, var(--ink))}
+  .tmenu{position:relative;z-index:3;width:26px;height:26px;flex:none;border:0;border-radius:7px;background:transparent;color:var(--ink-3);cursor:pointer;display:grid;place-items:center;opacity:.45;transition:opacity .12s,background .12s}
+  .tile:hover .tmenu,.tile:focus-within .tmenu{opacity:1}
+  .tmenu:hover{background:var(--surface-2);color:var(--ink)}
+  .tile.off{opacity:.5}
+
+  .empty{margin-top:24px;padding:44px 24px;text-align:center;border:1px dashed var(--line-2);border-radius:var(--r);color:var(--ink-3);font-size:13px}
+  .empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:5px}
+
+  .foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+  .sp{flex:1}
+
+  /* ── 메뉴 ── */
+  .menu{position:fixed;z-index:60;min-width:150px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px rgba(16,24,40,.16)}
+  .menu button{display:block;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+  .menu button:hover{background:var(--surface-2)}
+  .menu button.danger{color:#d92d20}
+  .menu button.danger:hover{background:color-mix(in oklab,#d92d20 10%,transparent)}
+
+  /* ── 다이얼로그 ── */
+  .overlay{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:rgba(12,16,22,.45)}
+  .overlay[hidden]{display:none}
+  .dlg{width:100%;max-width:460px;max-height:90vh;overflow:auto;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 20px 50px rgba(16,24,40,.28)}
+  .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px}
+  .dlg-head h2{margin:0;font-size:15px;font-weight:700}
+  .x{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--ink-3);font-size:18px;cursor:pointer;line-height:1}
+  .x:hover{background:var(--surface-2);color:var(--ink)}
+  .dlg-body{padding:0 18px 4px;display:grid;gap:11px}
+  .dlg-body label{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--ink-2)}
+  .dlg-body input,.dlg-body select,.dlg-body textarea{height:38px;padding:0 11px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:400}
+  .dlg-body input:focus,.dlg-body select:focus{outline:none;border-color:var(--brand)}
+  .dlg-body .hint{font-size:11px;font-weight:400;color:var(--ink-3)}
+  .dlg-body label.chk{display:flex;align-items:center;gap:8px;font-weight:500}
+  .dlg-body label.chk input{width:16px;height:16px;accent-color:var(--brand)}
+  .dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px 18px}
+  .guide{font-size:13px;line-height:1.65;color:var(--ink-2);padding:0 18px 6px}
+  .guide h4{margin:15px 0 6px;font-size:12.5px;color:var(--ink);font-weight:700}
+  .guide h4:first-child{margin-top:0}
+  .guide ol{margin:0;padding-left:18px}
+  .guide li{margin:4px 0}
+  .guide code{background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11.5px}
+  .guide .warn{margin-top:14px;padding:10px 12px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font-size:12px}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;box-shadow:0 8px 24px rgba(16,24,40,.25)}
+  .toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </div>
+      <div>
+        <h1>사이트 바로가기</h1>
+        <p>자주 가는 곳을 한 화면에 · 눌러서 바로 이동</p>
+      </div>
+    </div>
+    <div class="tools">
+      <input id="q" class="search" type="search" placeholder="검색 (이름 · 그룹)" autocomplete="off">
+      <button id="btn-guide" class="btn ghost" type="button">계정 분리 방법</button>
+      <button id="btn-add" class="btn primary" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        사이트 추가
+      </button>
+    </div>
+  </header>
+
+  <div class="note">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <span>링크는 <b>새 탭</b>에서 열립니다. 국내·해외 계정은 <b>크롬 프로필 2개</b>로 완전히 분리됩니다.</span>
+    <button type="button" id="btn-guide2">방법 보기</button>
+  </div>
+
+  <main id="board"></main>
+
+  <footer class="foot">
+    <span id="count"></span>
+    <span class="sp"></span>
+    <button class="btn ghost sm" id="btn-exp" type="button">백업 저장</button>
+    <button class="btn ghost sm" id="btn-imp" type="button">불러오기</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button class="btn ghost sm" id="btn-reset" type="button">기본값</button>
+  </footer>
+</div>
+
+<div id="overlay" class="overlay" hidden><div class="dlg" id="dlg"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'shortcut-hub.v1';
+
+  var SEED = [
+    { name: '네이버 블로그', url: 'https://blog.naver.com/MyBlog.naver', group_name: '블로그 · 클립', group_order: 10, account: '공용', note: '내 블로그로 바로', sort_order: 10, is_active: true },
+    { name: '블로그 글쓰기', url: 'https://blog.naver.com/PostWriteForm.naver', group_name: '블로그 · 클립', group_order: 10, account: '공용', note: '수동 업로드용 작성 화면', sort_order: 20, is_active: true },
+    { name: '네이버 클립', url: 'https://clip.naver.com/', group_name: '블로그 · 클립', group_order: 10, account: '공용', note: '숏폼 업로드', sort_order: 30, is_active: true },
+    { name: '유튜브 스튜디오', url: 'https://studio.youtube.com/', group_name: '유튜브', group_order: 20, account: '공용', note: '업로드 · 분석', sort_order: 10, is_active: true },
+    { name: '유튜브 (한국어)', url: 'https://www.youtube.com/', group_name: '유튜브', group_order: 20, account: '국내', note: '한국어 채널', sort_order: 20, is_active: true },
+    { name: '유튜브 (영문)', url: 'https://www.youtube.com/', group_name: '유튜브', group_order: 20, account: '해외', note: '영문 채널', sort_order: 30, is_active: true },
+    { name: '인스타그램 (국내)', url: 'https://www.instagram.com/accounts/login/', group_name: '인스타그램', group_order: 30, account: '국내', note: '국내 계정 로그인', sort_order: 10, is_active: true },
+    { name: '인스타그램 (해외)', url: 'https://www.instagram.com/accounts/login/', group_name: '인스타그램', group_order: 30, account: '해외', note: '해외 계정 로그인', sort_order: 20, is_active: true },
+    { name: '틱톡 (국내)', url: 'https://www.tiktok.com/login', group_name: '틱톡', group_order: 40, account: '국내', note: '국내 계정 로그인', sort_order: 10, is_active: true },
+    { name: '틱톡 (해외)', url: 'https://www.tiktok.com/login', group_name: '틱톡', group_order: 40, account: '해외', note: '해외 계정 로그인', sort_order: 20, is_active: true },
+    { name: '스레드', url: 'https://www.threads.com/', group_name: '스레드', group_order: 50, account: '공용', note: '', sort_order: 10, is_active: true },
+    { name: '드림보트', url: 'https://dreamboat.kr/', group_name: '커뮤니티', group_order: 60, account: '공용', note: '앱 홍보 등록', sort_order: 10, is_active: true },
+    { name: '디스콰이엇', url: 'https://disquiet.io/', group_name: '커뮤니티', group_order: 60, account: '공용', note: '메이커 커뮤니티', sort_order: 20, is_active: true },
+    { name: '바사팔', url: 'https://basapal.kr/', group_name: '커뮤니티', group_order: 60, account: '공용', note: '바이브코딩 커뮤니티', sort_order: 30, is_active: true }
+  ].map(function (r, i) { r.id = i + 1; return r; });
+
+  var state = { rows: [], q: '' };
+
+  /* ── 유틸 ── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fullUrl(u) {
+    var s = String(u == null ? '' : u).trim();
+    if (!s) return '';
+    return /^https?:\/\//i.test(s) ? s : 'https://' + s.replace(/^\/+/, '');
+  }
+  function hostOf(u) {
+    return String(u || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  }
+  function hueOf(name) {
+    var h = 0, s = String(name || 'x');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+    return (h % 320) + 20;
+  }
+  function markOf(name) {
+    var core = String(name || '?').split('(')[0].trim() || '?';
+    return core.length >= 2 ? core.slice(0, 2) : core;
+  }
+  function $(id) { return document.getElementById(id); }
+
+  /* ── 저장 ── */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch (e) { /* 저장이 막힌 브라우저 */ }
+    return SEED.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; });
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state.rows)); }
+    catch (e) { toast('브라우저 저장이 막혀 있어 이번만 반영됩니다', true); }
+  }
+
+  function normalize() {
+    var groups = {};
+    state.rows.forEach(function (r) {
+      var k = r.group_name || '기타';
+      (groups[k] = groups[k] || []).push(r);
+    });
+    Object.keys(groups).forEach(function (k) {
+      var list = groups[k].sort(function (a, b) {
+        return (a.sort_order || 0) - (b.sort_order || 0) || (a.id || 0) - (b.id || 0);
+      });
+      var go = list.reduce(function (m, r) { return Math.min(m, r.group_order || 90); }, 90);
+      list.forEach(function (r, i) { r.sort_order = (i + 1) * 10; r.group_order = go; });
+    });
+  }
+
+  /* ── 렌더 ── */
+  function render() {
+    var board = $('board');
+    var q = state.q.trim().toLowerCase();
+    var rows = state.rows.filter(function (r) {
+      return !q || (r.name + ' ' + (r.group_name || '') + ' ' + (r.note || '')).toLowerCase().indexOf(q) >= 0;
+    });
+
+    $('count').textContent = rows.length + '개 링크' + (q ? ' (전체 ' + state.rows.length + ')' : '');
+
+    if (!rows.length) {
+      board.innerHTML = '<div class="empty"><b>' + (q ? '검색 결과가 없습니다' : '바로가기가 없습니다') + '</b>' +
+        (q ? esc(state.q) + ' 와 맞는 링크가 없어요.' : '오른쪽 위 “사이트 추가”로 첫 링크를 넣어보세요.') + '</div>';
+      return;
+    }
+
+    var map = {}, order = [];
+    rows.forEach(function (r) {
+      var k = r.group_name || '기타';
+      if (!map[k]) { map[k] = { name: k, order: r.group_order == null ? 90 : r.group_order, rows: [] }; order.push(k); }
+      map[k].order = Math.min(map[k].order, r.group_order == null ? 90 : r.group_order);
+      map[k].rows.push(r);
+    });
+
+    board.innerHTML = order
+      .map(function (k) { return map[k]; })
+      .sort(function (a, b) { return a.order - b.order || a.name.localeCompare(b.name, 'ko'); })
+      .map(function (grp) {
+        var hue = hueOf(grp.name);
+        grp.rows.sort(function (a, b) {
+          return (a.sort_order || 0) - (b.sort_order || 0) || (a.id || 0) - (b.id || 0);
+        });
+        return '<section class="group" style="--hue:' + hue + '">' +
+          '<div class="group-head">' +
+            '<span class="dot"></span>' +
+            '<h2>' + esc(grp.name) + '</h2>' +
+            '<span class="gcount">' + grp.rows.length + '</span>' +
+            '<span class="gact">' +
+              '<button class="iconbtn" type="button" data-add="' + esc(grp.name) + '" title="이 그룹에 추가">+</button>' +
+              '<button class="iconbtn" type="button" data-rename="' + esc(grp.name) + '" title="그룹 이름 바꾸기">✎</button>' +
+            '</span>' +
+          '</div>' +
+          '<div class="grid">' + grp.rows.map(function (r) { return tile(r, hue); }).join('') + '</div>' +
+        '</section>';
+      }).join('');
+  }
+
+  function tile(r, hue) {
+    var acc = r.account && r.account !== '공용'
+      ? '<span class="chip" data-acc="' + esc(r.account) + '">' + esc(r.account) + '</span>' : '';
+    var note = r.note ? esc(r.note) : esc(hostOf(fullUrl(r.url)));
+    return '<div class="tile' + (r.is_active === false ? ' off' : '') + '" style="--hue:' + hue + '">' +
+      '<span class="tmark">' + esc(markOf(r.name)) + '</span>' +
+      '<span class="tbody">' +
+        '<span class="tname">' + esc(r.name) + '</span>' +
+        '<span class="tnote">' + note + '</span>' +
+      '</span>' + acc +
+      '<a class="hit" href="' + esc(fullUrl(r.url)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(r.name) + ' 열기"></a>' +
+      '<button class="tmenu" type="button" data-menu="' + r.id + '" aria-label="' + esc(r.name) + ' 메뉴">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>' +
+      '</button>' +
+    '</div>';
+  }
+
+  /* ── 메뉴 ── */
+  var menuEl = null;
+  function closeMenu() {
+    if (menuEl) { menuEl.remove(); menuEl = null; }
+    document.removeEventListener('click', onDocClick, true);
+  }
+  function onDocClick(e) { if (menuEl && !menuEl.contains(e.target)) closeMenu(); }
+
+  function openMenu(btn, row) {
+    closeMenu();
+    var items = [
+      ['수정', function () { edit(row); }],
+      ['위로', function () { move(row, -1); }],
+      ['아래로', function () { move(row, 1); }],
+      [row.is_active === false ? '다시 보이기' : '숨기기', function () { toggle(row); }],
+      ['삭제', function () { remove(row); }]
+    ];
+    var m = document.createElement('div');
+    m.className = 'menu';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = it[0];
+      if (it[0] === '삭제') b.className = 'danger';
+      b.onclick = function (e) { e.stopPropagation(); closeMenu(); it[1](); };
+      m.appendChild(b);
+    });
+    document.body.appendChild(m);
+    var r = btn.getBoundingClientRect();
+    var top = r.bottom + 6;
+    if (top + 200 > window.innerHeight) top = Math.max(8, r.top - 6 - m.offsetHeight);
+    m.style.top = top + 'px';
+    m.style.left = Math.max(8, Math.min(r.right - 150, window.innerWidth - m.offsetWidth - 10)) + 'px';
+    menuEl = m;
+    setTimeout(function () { document.addEventListener('click', onDocClick, true); }, 0);
+  }
+
+  /* ── 다이얼로그 ── */
+  var overlay = $('overlay'), dlg = $('dlg');
+
+  function closeDlg() { overlay.hidden = true; dlg.innerHTML = ''; }
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeDlg(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) closeDlg(); });
+
+  function edit(rec, preset) {
+    var isEdit = !!rec;
+    var groups = [];
+    state.rows.forEach(function (r) { var g = r.group_name || '기타'; if (groups.indexOf(g) < 0) groups.push(g); });
+
+    dlg.innerHTML =
+      '<div class="dlg-head"><h2>' + (isEdit ? '바로가기 수정' : '사이트 추가') + '</h2>' +
+        '<button class="x" type="button" data-close aria-label="닫기">×</button></div>' +
+      '<div class="dlg-body">' +
+        '<label>이름<input id="f-name" value="' + esc(isEdit ? rec.name : '') + '" placeholder="예: 인스타그램 (국내)"></label>' +
+        '<label>주소<input id="f-url" value="' + esc(isEdit ? rec.url : '') + '" placeholder="instagram.com 또는 https://…">' +
+          '<span class="hint">https:// 없이 주소만 넣어도 됩니다</span></label>' +
+        '<label>그룹<input id="f-group" list="glist" value="' + esc(isEdit ? (rec.group_name || '기타') : (preset || '기타')) + '">' +
+          '<datalist id="glist">' + groups.map(function (g) { return '<option value="' + esc(g) + '">'; }).join('') + '</datalist>' +
+          '<span class="hint">같은 이름을 쓰면 한 줄로 묶입니다</span></label>' +
+        '<label>메모<input id="f-note" value="' + esc(isEdit ? (rec.note || '') : '') + '" placeholder="선택 사항"></label>' +
+        (isEdit
+          ? '<label>계정 표시<select id="f-acc">' +
+              ['공용', '국내', '해외'].map(function (a) {
+                return '<option value="' + a + '"' + (rec.account === a ? ' selected' : '') + '>' + a + '</option>';
+              }).join('') + '</select></label>' +
+            '<label class="chk"><input type="checkbox" id="f-on"' + (rec.is_active === false ? '' : ' checked') + '> 목록에 보이기</label>'
+          : '') +
+      '</div>' +
+      '<div class="dlg-foot"><button class="btn" type="button" data-close>취소</button>' +
+        '<button class="btn primary" type="button" id="f-save">저장</button></div>';
+
+    overlay.hidden = false;
+    setTimeout(function () { var el = $('f-name'); if (el) el.focus(); }, 30);
+
+    Array.prototype.forEach.call(dlg.querySelectorAll('[data-close]'), function (b) {
+      b.onclick = closeDlg;
+    });
+    $('f-save').onclick = function () { commit(rec, isEdit); };
+    Array.prototype.forEach.call(dlg.querySelectorAll('input'), function (inp) {
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); commit(rec, isEdit); } });
+    });
+  }
+
+  function val(id) { var el = $(id); return el ? el.value : ''; }
+
+  function commit(rec, isEdit) {
+    var name = val('f-name').trim();
+    var url = val('f-url').trim();
+    var group = val('f-group').trim() || '기타';
+    var note = val('f-note').trim();
+    if (!name) { toast('이름을 입력하세요', true); $('f-name').focus(); return; }
+    if (!url) { toast('주소를 입력하세요', true); $('f-url').focus(); return; }
+
+    if (isEdit) {
+      rec.name = name; rec.url = fullUrl(url); rec.group_name = group; rec.note = note;
+      var acc = $('f-acc'); if (acc) rec.account = acc.value;
+      var on = $('f-on'); if (on) rec.is_active = on.checked;
+    } else {
+      var same = state.rows.filter(function (r) { return (r.group_name || '기타') === group; });
+      var maxOrder = state.rows.reduce(function (m, r) { return Math.max(m, r.group_order || 0); }, 0);
+      var maxSort = same.reduce(function (m, r) { return Math.max(m, r.sort_order || 0); }, 0);
+      state.rows.push({
+        id: state.rows.reduce(function (m, r) { return Math.max(m, r.id || 0); }, 0) + 1,
+        name: name, url: fullUrl(url), group_name: group,
+        group_order: same.length ? Math.min.apply(null, same.map(function (r) { return r.group_order || 90; })) : maxOrder + 10,
+        account: '공용', note: note, sort_order: maxSort + 10, is_active: true
+      });
+    }
+    normalize();
+    save(); closeDlg(); render();
+    toast(isEdit ? '수정했습니다' : '추가했습니다');
+  }
+
+  /* ── 동작 ── */
+  function move(row, dir) {
+    var same = state.rows.filter(function (r) { return (r.group_name || '기타') === (row.group_name || '기타'); })
+      .sort(function (a, b) { return (a.sort_order - b.sort_order) || (a.id - b.id); });
+    var i = same.indexOf(row), nb = same[i + dir];
+    if (!nb) { toast(dir < 0 ? '맨 위입니다' : '맨 아래입니다'); return; }
+    var t = row.sort_order; row.sort_order = nb.sort_order; nb.sort_order = t;
+    normalize(); save(); render();
+  }
+
+  function toggle(row) {
+    row.is_active = row.is_active === false;
+    save(); render();
+    toast(row.is_active ? '목록에 다시 표시합니다' : '목록에서 숨겼습니다');
+  }
+
+  function remove(row) {
+    if (!window.confirm('“' + row.name + '” 바로가기를 지울까요? 되돌릴 수 없습니다.')) return;
+    state.rows = state.rows.filter(function (r) { return r !== row; });
+    normalize(); save(); render();
+    toast('지웠습니다');
+  }
+
+  function renameGroup(oldName) {
+    var name = window.prompt('그룹 이름', oldName);
+    if (!name || !name.trim() || name.trim() === oldName) return;
+    name = name.trim();
+    state.rows.forEach(function (r) { if ((r.group_name || '기타') === oldName) r.group_name = name; });
+    save(); render();
+    toast('그룹 이름을 바꿨습니다');
+  }
+
+  /* ── 안내 ── */
+  function guide() {
+    dlg.innerHTML =
+      '<div class="dlg-head"><h2>국내·해외 계정 분리하기</h2>' +
+        '<button class="x" type="button" data-close aria-label="닫기">×</button></div>' +
+      '<div class="guide">' +
+        '<h4>왜 프로필이 필요한가요</h4>' +
+        '<p>같은 주소라도 <b>브라우저 프로필이 다르면 로그인 상태가 섞이지 않습니다.</b> 한 창에서 계정만 바꾸면 ' +
+        '인스타·틱톡이 같은 세션을 계속 쓰기 때문에, 국내/해외를 오갈 때마다 로그아웃해야 합니다.</p>' +
+        '<h4>3단계면 끝납니다</h4>' +
+        '<ol>' +
+          '<li>크롬 오른쪽 위 <b>프로필 아이콘 → 다른 프로필 추가</b>로 <code>국내</code>, <code>해외</code> 프로필을 만듭니다.</li>' +
+          '<li>각 프로필에서 이 페이지를 열고 <b>탭 고정</b>(탭 우클릭 → 고정)을 해둡니다.</li>' +
+          '<li>국내 프로필은 국내 계정, 해외 프로필은 해외 계정으로 <b>한 번만</b> 로그인하면 계속 유지됩니다.</li>' +
+        '</ol>' +
+        '<h4>프로필을 안 만들고 싶다면</h4>' +
+        '<p>인스타그램·틱톡은 한 계정 안에 계정을 여러 개 추가하고 <b>프로필 메뉴에서 전환</b>할 수 있습니다. ' +
+        '클릭 두 번이면 바뀌지만 세션이 하나라 “완전히 분리”는 아닙니다.</p>' +
+        '<div class="warn">휴대폰에서는 이 파일을 열어두기 어려우니, 필요하면 같은 내용을 웹 주소로도 만들어 드릴 수 있습니다.</div>' +
+      '</div>' +
+      '<div class="dlg-foot"><button class="btn primary" type="button" data-close>확인</button></div>';
+    overlay.hidden = false;
+    Array.prototype.forEach.call(dlg.querySelectorAll('[data-close]'), function (b) { b.onclick = closeDlg; });
+  }
+
+  /* ── 알림 ── */
+  var toastTimer = null;
+  function toast(msg, isError) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    if (isError) t.style.background = '#d92d20', t.style.color = '#fff';
+    else t.style.background = '', t.style.color = '';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2000);
+  }
+
+  /* ── 백업 ── */
+  function exportJson() {
+    var data = JSON.stringify(state.rows, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var a = document.createElement('a');
+    var d = new Date();
+    var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    a.href = URL.createObjectURL(blob);
+    a.download = '바로가기_백업_' + stamp + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('백업 파일을 저장했습니다');
+  }
+
+  function importJson(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var arr = JSON.parse(fr.result);
+        if (!Array.isArray(arr) || !arr.length) throw new Error('형식이 맞지 않습니다');
+        if (!window.confirm('현재 목록을 불러온 파일(' + arr.length + '개)로 바꿀까요?')) return;
+        state.rows = arr.map(function (r, i) {
+          return {
+            id: r.id || i + 1, name: r.name, url: r.url, group_name: r.group_name || '기타',
+            group_order: r.group_order || 90, account: r.account || '공용',
+            note: r.note || '', sort_order: r.sort_order || 0,
+            is_active: r.is_active !== false
+          };
+        });
+        normalize(); save(); render(); toast('불러왔습니다');
+      } catch (e) { toast('불러오지 못했습니다: ' + e.message, true); }
+    };
+    fr.readAsText(file);
+  }
+
+  /* ── 이벤트 ── */
+  $('btn-add').onclick = function () { edit(null); };
+  $('btn-guide').onclick = guide;
+  $('btn-guide2').onclick = guide;
+  $('btn-exp').onclick = exportJson;
+  $('btn-imp').onclick = function () { $('file').click(); };
+  $('file').onchange = function () { if (this.files && this.files[0]) importJson(this.files[0]); this.value = ''; };
+  $('btn-reset').onclick = function () {
+    if (!window.confirm('기본 링크 14개로 되돌릴까요? 추가·수정한 내용은 사라집니다.')) return;
+    state.rows = SEED.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; });
+    save(); render(); toast('기본값으로 되돌렸습니다');
+  };
+
+  $('q').addEventListener('input', function () { state.q = this.value; render(); });
+
+  $('board').addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]');
+    if (add) { edit(null, add.getAttribute('data-add')); return; }
+    var ren = e.target.closest('[data-rename]');
+    if (ren) { renameGroup(ren.getAttribute('data-rename')); return; }
+    var menu = e.target.closest('[data-menu]');
+    if (menu) {
+      e.preventDefault();
+      var id = menu.getAttribute('data-menu');
+      var row = state.rows.filter(function (r) { return String(r.id) === String(id); })[0];
+      if (row) openMenu(menu, row);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && overlay.hidden) {
+      e.preventDefault(); $('q').focus();
+    }
+  });
+
+  /* ── 시작 ── */
+  state.rows = load();
+  normalize();
+  render();
+  console.log('[init] shortcuts', state.rows.length);
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
